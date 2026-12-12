@@ -1,0 +1,774 @@
+/* ============================================================
+   TryIt Hub — Link in Bio
+   Dark-mode glassmorphism · Telegram-first
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. DESIGN TOKENS
+   ------------------------------------------------------------ */
+:root {
+  /* Core palette */
+  --bg-primary: #0b1120;
+  --bg-secondary: #0f172a;
+  --accent-blue: #5b95f5;
+  --accent-cyan: #38bdf8;
+  --tg-gradient: linear-gradient(135deg, #38bdf8 0%, #5b95f5 100%);
+
+  /* Text */
+  --text-heading: #f1f5f9;
+  --text-body: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Glass */
+  --glass-border: rgba(148, 163, 184, 0.18);
+  --glass-bg: rgba(15, 23, 42, 0.55);
+
+  /* Shape & motion */
+  --radius: 22px;
+  --radius-sm: 16px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition: 0.3s var(--ease);
+
+  /* Glow */
+  --glow-cyan: rgba(56, 189, 248, 0.45);
+  --glow-blue: rgba(91, 149, 245, 0.35);
+}
+
+/* Light theme overrides */
+[data-theme="light"] {
+  --bg-primary: #eef2f9;
+  --bg-secondary: #ffffff;
+  --text-heading: #0b1120;
+  --text-body: #334155;
+  --text-muted: #64748b;
+  --glass-border: rgba(15, 23, 42, 0.10);
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glow-cyan: rgba(56, 189, 248, 0.30);
+  --glow-blue: rgba(91, 149, 245, 0.22);
+}
+
+/* ------------------------------------------------------------
+   2. RESET & BASE
+   ------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: "Inter", "Padauk", "Noto Sans Myanmar", system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-body);
+  background-color: var(--bg-primary);
+  overflow-x: hidden;
+  transition: background-color 0.45s ease, color 0.45s ease;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Accessible focus ring */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* ------------------------------------------------------------
+   3. BACKGROUND NEON ORBS
+   ------------------------------------------------------------ */
+.bg-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.orb-blue {
+  width: 55vmax;
+  height: 55vmax;
+  top: -24vmax;
+  left: -20vmax;
+  background: radial-gradient(circle, #2563eb 0%, transparent 68%);
+  animation: orbFloatA 22s ease-in-out infinite;
+}
+
+.orb-cyan {
+  width: 48vmax;
+  height: 48vmax;
+  bottom: -22vmax;
+  right: -16vmax;
+  background: radial-gradient(circle, #06b6d4 0%, transparent 68%);
+  animation: orbFloatB 26s ease-in-out infinite;
+}
+
+[data-theme="light"] .orb {
+  opacity: 0.28;
+}
+
+@keyframes orbFloatA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(6vmax, 4vmax, 0) scale(1.08); }
+}
+
+@keyframes orbFloatB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-5vmax, -3vmax, 0) scale(1.1); }
+}
+
+/* ------------------------------------------------------------
+   4. LAYOUT
+   ------------------------------------------------------------ */
+.container {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  padding: 68px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ------------------------------------------------------------
+   5. TOP CONTROLS (share + theme)
+   ------------------------------------------------------------ */
+.top-controls {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  z-index: 60;
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  color: var(--text-heading);
+  border-radius: 50%;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  transition: var(--transition);
+}
+
+.icon-btn:hover {
+  color: var(--accent-cyan);
+  border-color: rgba(56, 189, 248, 0.6);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.22);
+}
+
+.icon-btn:active {
+  transform: translateY(0) scale(0.95);
+}
+
+/* ------------------------------------------------------------
+   6. PROFILE SECTION
+   ------------------------------------------------------------ */
+.profile {
+  text-align: center;
+  padding-top: 4px;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+/* Rotating neon gradient ring */
+.avatar-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #38bdf8, #5b95f5, #a78bfa, #38bdf8);
+  animation: spin 5s linear infinite;
+  z-index: 0;
+}
+
+/* Soft outer glow pulse */
+.avatar-wrap::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  box-shadow: 0 0 32px var(--glow-cyan), 0 0 64px var(--glow-blue);
+  animation: ringPulse 3.2s ease-in-out infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.avatar {
+  position: relative;
+  z-index: 1;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--bg-primary);
+  background: var(--bg-secondary);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ringPulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50%      { opacity: 1;    transform: scale(1.04); }
+}
+
+.brand-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-heading);
+  line-height: 1.2;
+}
+
+.verified {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.tagline {
+  margin-top: 6px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  letter-spacing: 0.01em;
+}
+
+.bio {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: var(--text-muted);
+  max-width: 380px;
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------------------
+   7. ★ TELEGRAM HERO CTA ★
+   ------------------------------------------------------------ */
+.hero-cta {
+  margin-top: 2px;
+}
+
+.tg-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  grid-template-areas:
+    "badge   content"
+    "btn     btn";
+  gap: 16px 14px;
+  align-items: center;
+  min-height: 110px;
+  padding: 20px 18px 18px;
+  border-radius: var(--radius);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform var(--transition), border-color var(--transition);
+  animation: tgPulse 3.6s ease-in-out infinite;
+}
+
+/* Pulsing glow around the whole card */
+@keyframes tgPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(56, 189, 248, 0),
+                0 12px 34px rgba(0, 0, 0, 0.32);
+    border-color: var(--glass-border);
+  }
+  50% {
+    box-shadow: 0 0 42px rgba(56, 189, 248, 0.30),
+                0 12px 34px rgba(0, 0, 0, 0.32);
+    border-color: rgba(56, 189, 248, 0.42);
+  }
+}
+
+.tg-card:hover {
+  transform: translateY(-3px) scale(1.012);
+}
+
+.tg-card:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+/* Shimmer sweep every 4s */
+.tg-shimmer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-20deg);
+  animation: shimmerSweep 4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@keyframes shimmerSweep {
+  0%, 55% { transform: translateX(-160%) skewX(-20deg); }
+  100%    { transform: translateX(320%) skewX(-20deg); }
+}
+
+/* --- Paper-plane badge --- */
+.tg-badge {
+  grid-area: badge;
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tg-gradient);
+  box-shadow: 0 0 26px rgba(56, 189, 248, 0.55),
+              inset 0 0 12px rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.tg-badge svg {
+  width: 30px;
+  height: 30px;
+  color: #06101f;
+  animation: planeFloat 3s ease-in-out infinite;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+}
+
+@keyframes planeFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50%      { transform: translate3d(2px, -4px, 0) rotate(-6deg); }
+}
+
+/* --- Text content --- */
+.tg-content {
+  grid-area: content;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  text-align: left;
+}
+
+.tg-title {
+  font-size: 1.18rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--text-heading);
+  line-height: 1.25;
+}
+
+.tg-subtitle {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.tg-members {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 3px 10px 3px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-heading);
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+  animation: livePulse 1.9s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  flex-shrink: 0;
+}
+
+@keyframes livePulse {
+  0%   { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+  70%  { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+/* --- Inner CTA button --- */
+.tg-btn {
+  grid-area: btn;
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #06101f;
+  background: var(--tg-gradient);
+  box-shadow: 0 6px 24px rgba(56, 189, 248, 0.35);
+  transition: box-shadow var(--transition), transform var(--transition);
+}
+
+.tg-card:hover .tg-btn {
+  box-shadow: 0 8px 34px rgba(56, 189, 248, 0.62);
+}
+
+.tg-btn svg {
+  transition: transform var(--transition);
+}
+
+.tg-card:hover .tg-btn svg {
+  transform: translateX(4px);
+}
+
+/* ------------------------------------------------------------
+   8. SECONDARY LINKS
+   ------------------------------------------------------------ */
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.link-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  transition: transform var(--transition),
+              border-color var(--transition),
+              box-shadow var(--transition),
+              background-color var(--transition);
+}
+
+.link-card:hover {
+  transform: scale(1.02);
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow: 0 0 26px rgba(56, 189, 248, 0.20);
+  background: rgba(56, 189, 248, 0.07);
+}
+
+.link-card:active {
+  transform: scale(0.99);
+}
+
+.link-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+  flex-shrink: 0;
+  width: 26px;
+  text-align: center;
+}
+
+.link-title {
+  flex: 1;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  letter-spacing: -0.005em;
+}
+
+.link-arrow {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  transition: transform var(--transition), color var(--transition);
+  flex-shrink: 0;
+}
+
+.link-card:hover .link-arrow {
+  transform: translateX(5px);
+  color: var(--accent-cyan);
+}
+
+/* ------------------------------------------------------------
+   9. SOCIAL ICONS
+   ------------------------------------------------------------ */
+.socials {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  padding: 6px 0 2px;
+}
+
+.social-btn {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  font-size: 1.08rem;
+  color: var(--text-body);
+  border-radius: 50%;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  transition: var(--transition);
+}
+
+.social-btn:hover {
+  color: var(--accent-cyan);
+  border-color: rgba(56, 189, 248, 0.6);
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 8px 22px rgba(56, 189, 248, 0.25);
+}
+
+/* Telegram is the highlighted one */
+.social-btn.is-main {
+  color: var(--accent-cyan);
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.35);
+  animation: socialGlow 3s ease-in-out infinite;
+}
+
+.social-btn.is-main:hover {
+  box-shadow: 0 0 34px rgba(56, 189, 248, 0.65);
+}
+
+@keyframes socialGlow {
+  0%, 100% { box-shadow: 0 0 18px rgba(56, 189, 248, 0.28); }
+  50%      { box-shadow: 0 0 30px rgba(56, 189, 248, 0.55); }
+}
+
+/* ------------------------------------------------------------
+   10. FOOTER
+   ------------------------------------------------------------ */
+.site-footer {
+  text-align: center;
+  padding: 18px 0 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.9;
+}
+
+.heart {
+  display: inline-block;
+  animation: heartBeat 1.8s ease-in-out infinite;
+}
+
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  15%      { transform: scale(1.22); }
+  30%      { transform: scale(1); }
+}
+
+.copyright {
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+/* ------------------------------------------------------------
+   11. STICKY AD SLOT (mobile only)
+   ------------------------------------------------------------ */
+.sticky-ad {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  height: 50px;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--glass-bg);
+  border: 1px dashed var(--glass-border);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+.ad-slot {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+/* ------------------------------------------------------------
+   12. TOAST
+   ------------------------------------------------------------ */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translate(-50%, 20px);
+  padding: 10px 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 999px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s var(--ease);
+  z-index: 100;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ------------------------------------------------------------
+   13. SCROLL REVEAL
+   ------------------------------------------------------------ */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s ease, transform 0.65s var(--ease);
+  will-change: opacity, transform;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ------------------------------------------------------------
+   14. RESPONSIVE — mobile-first, up to 1440px
+   ------------------------------------------------------------ */
+
+/* Small phones */
+@media (max-width: 359px) {
+  .container { padding-inline: 14px; gap: 18px; }
+  .brand-name { font-size: 1.35rem; }
+  .tg-card { grid-template-columns: 56px 1fr; gap: 14px 12px; padding: 18px 15px 16px; }
+  .tg-badge { width: 56px; height: 56px; }
+  .tg-badge svg { width: 26px; height: 26px; }
+  .tg-title { font-size: 1.05rem; }
+  .socials { gap: 10px; }
+  .social-btn { width: 44px; height: 44px; }
+}
+
+/* Tablet and up — a little more breathing room */
+@media (min-width: 640px) {
+  .container {
+    max-width: 520px;
+    padding: 84px 24px 56px;
+    gap: 26px;
+  }
+  .avatar-wrap { width: 128px; height: 128px; }
+  .avatar { width: 112px; height: 112px; }
+  .brand-name { font-size: 1.75rem; }
+  .tg-card { padding: 24px 22px 20px; gap: 18px 16px; }
+  .tg-title { font-size: 1.3rem; }
+  .link-card { min-height: 68px; }
+}
+
+/* Desktop — hide sticky ad, widen slightly */
+@media (min-width: 768px) {
+  .sticky-ad { display: none; }
+  .container { max-width: 560px; }
+}
+
+@media (min-width: 1024px) {
+  .container { max-width: 580px; padding-top: 96px; }
+}
+
+@media (min-width: 1440px) {
+  .container { max-width: 620px; }
+}
+
+/* Mobile spacing so the sticky ad never covers the footer */
+@media (max-width: 767px) {
+  body { padding-bottom: 78px; }
+}
+
+/* ------------------------------------------------------------
+   15. ACCESSIBILITY — reduced motion
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+  }
