@@ -141,29 +141,6 @@
   });
 
   /* ----------------------------------------------------------
-     4. FAKE LIVE MEMBER COUNTER
-     Starts at 12,500 and ticks up every 4 seconds.
-     ---------------------------------------------------------- */
-  const memberEl = $('#memberCount');
-  let memberCount = 0;
-
-  function formatCount(n) {
-    if (n >= 1000) {
-      return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K+';
-    }
-    return String(n);
-  }
-
-  if (memberEl) {
-    memberEl.textContent = formatCount(memberCount);
-
-    setInterval(function () {
-      memberCount += Math.floor(Math.random() * 4) + 1; // +1 to +4
-      memberEl.textContent = formatCount(memberCount);
-    }, 4000);
-  }
-
-  /* ----------------------------------------------------------
      5. TELEGRAM CTA CLICK TRACKING
      Placeholder — swap console.log for GA4 / Plausible / etc.
      ---------------------------------------------------------- */
