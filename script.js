@@ -145,7 +145,7 @@
      Starts at 12,500 and ticks up every 4 seconds.
      ---------------------------------------------------------- */
   const memberEl = $('#memberCount');
-  let memberCount = 12500;
+  let memberCount = 0;
 
   function formatCount(n) {
     if (n >= 1000) {
